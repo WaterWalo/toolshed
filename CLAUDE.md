@@ -1,0 +1,89 @@
+# Toolshed
+
+Backend Kotlin / Spring Boot d'une bibliothèque de prêt d'outils. Données en mémoire, sans base de données.
+Échanges, specs et scénarios en **français**. Code, noms de tests et messages d'erreur en **anglais**, comme l'existant.
+
+## Commandes (PowerShell, à la racine)
+
+| But | Commande |
+|---|---|
+| Un seul test, pendant le travail | `.\gradlew test --tests "*LoanTest"` |
+| Corriger le style | `.\gradlew ktlintFormat` |
+| Tout vérifier (compilation, ktlint, tests) | `.\gradlew build` |
+| Démarrer l'application | `.\gradlew bootRun` |
+| Démarrer sur un autre port (2e worktree) | `.\gradlew bootRun --args='--server.port=8081'` |
+
+Avant chaque commit : `ktlintFormat`, puis `build`. Ne jamais dire qu'un ticket est terminé sans un `build` réussi.
+JDK 25 requis. Les avertissements `sun.misc.Unsafe` sont sans conséquence.
+
+## Architecture
+
+`api ─► usecases ─► domain ◄─ infra`, découpée par domaine (`loan`, `item`, `member`).
+
+- `domain/` : règles d'affaires et interfaces de persistance. Aucune dépendance vers `api`, `usecases` ou `infra`.
+- `usecases/` : une classe par opération, avec une méthode `execute`. La permission est vérifiée en premier.
+- `api/` : controllers et DTO, sans règle d'affaires.
+- `infra/` : modèles, assemblers et dépôts en mémoire.
+
+## Conventions
+
+- Le temps vient toujours du `Clock` injecté : `Instant.now(clock)`, `LocalDate.now(clock)`. Fuseau : `America/Montreal`.
+- Les objets du domaine sont immuables : `copy(...)`, invariants dans `init`, création par `create(...)`.
+- Les montants sont en cents, dans un `Long`.
+- Corps de fonction en bloc avec `return` explicite.
+- Suppression logique : un dépôt ignore les lignes dont `deletedAt` n'est pas nul.
+- Tests : JUnit 5, AssertJ, MockK. Nom : `` `given ..., when ..., should ...` ``. Constantes dans le `companion object`.
+- Données de test : fixtures de `lib/fixture` (`loanFixture { withDueDate(...) }`), à étendre au besoin.
+
+## Pièges
+
+- Toute nouvelle `DomainException` doit être ajoutée à `statusFor` dans `RestExceptionHandler`, sinon l'API répond 500.
+- Un champ ajouté à `Loan` touche aussi `LoanModel`, `LoanAssembler`, `LoanFixture` et, s'il est exposé, `LoanMapper`.
+- Aucun endpoint ne crée de membre ni d'article, et il n'y a pas de données initiales : créer un prêt par HTTP répond 404.
+  Prouver un comportement par des tests.
+
+## Méthode de travail
+
+L'utilisateur décide à chaque **STOP** : présenter le résultat, puis attendre son accord. Ne pas enchaîner.
+
+1. **Backlog** : copier chaque ticket tel quel dans `backlog/<ID>.md`.
+2. **Tri** : agent `triage-backlog`. Créer ensuite l'artefact de suivi. **STOP**
+3. **Clarification** : agent `clarification-tickets` sur les tickets retenus. Ajouter les réponses du PO à la fin de
+   `backlog/<ID>.md`, sous `## Réponses du PO`. **STOP**
+4. **Lancement** : committer `backlog/`, puis ouvrir au plus **2 tickets à la fois**, un worktree et une branche
+   `<type>/<ID>-<sujet>` par ticket.
+5. **Réalisation** : voie courte ou voie complète, ci-dessous.
+6. **Intégration** : une branche à la fois. Mettre la seconde à jour sur la première et relancer `build` avant de l'intégrer.
+
+### Voie courte : bug au comportement attendu clair
+
+Test qui échoue et reproduit le bug → correction minimale → `build` → **STOP** → commit et push.
+
+### Voie complète : fonctionnalité, ou bug au comportement ambigu
+
+1. `/spec-driven-development:defining-specs backlog/<ID>.md`, en français.
+2. Artefact d'une page : la fonctionnalité en mots simples, ce que la spec couvre, les inconnues restantes. **STOP**,
+   puis commit et push de la spec.
+3. `/spec-driven-development:defining-test-scenarios specs/<nom>.md F-XX`, en français.
+4. Agent `contre-revue-scenarios`. Présenter les manques, ajouter ceux qui sont retenus. **STOP**, puis commit et push.
+5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`. **STOP**,
+   puis commit et push.
+
+### Règles pour les deux skills
+
+Elles remplacent les consignes contraires des skills.
+
+- **Une seule ronde de questions** par skill, puis s'arrêter. Le reste devient `[ASSUMPTION]`.
+- Une question d'affaires sans réponse va au PO, elle ne se devine pas.
+- Portée : le ticket seulement. Viser 1 à 3 fonctionnalités par spec et 10 scénarios au plus par fonctionnalité.
+- Ne pas modifier `specs/glossary.md` dans un worktree de ticket : noter les nouveaux termes dans la spec.
+
+### Artefact de suivi
+
+- Un seul artefact privé, une ligne par ticket : ID, titre, type, priorité, état, branche, prochaine action, question PO en attente.
+- États : `À trier`, `Question PO`, `Prêt`, `Specs`, `Tests`, `En cours`, `À réviser`, `Terminé`, `Reporté`.
+- Seule la session principale le modifie. Une session de ticket lui rapporte son état.
+
+### Commits
+
+Petits et fréquents, au format `<type>(<ID>): <résumé>`, avec `feat`, `fix`, `test`, `docs`, `refactor` ou `chore`.

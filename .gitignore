@@ -6,3 +6,6 @@ out/
 *.iml
 .DS_Store
 .kotlin/
+
+.claude/worktrees/
+.claude/settings.local.json
