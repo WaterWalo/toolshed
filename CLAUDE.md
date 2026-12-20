@@ -52,15 +52,14 @@ L'utilisateur décide à chaque **STOP** : présenter le résultat, puis attendr
    `backlog/<ID>.md`, sous `## Réponses du PO`. **STOP**
 4. **Lancement** : committer `backlog/`, puis ouvrir au plus **2 tickets à la fois**, un worktree et une branche
    `<type>/<ID>-<sujet>` par ticket.
-5. **Réalisation** : voie courte ou voie complète, ci-dessous.
+5. **Réalisation** : les étapes ci-dessous.
 6. **Intégration** : une branche à la fois. Mettre la seconde à jour sur la première et relancer `build` avant de l'intégrer.
 
-### Voie courte : bug au comportement attendu clair
+### Réalisation d'un ticket
 
-Artefact des tests, cas prévus → test qui échoue et reproduit le bug → correction minimale → `build` → artefact des tests,
-cas vérifiés → **STOP** → commit et push.
-
-### Voie complète : fonctionnalité, ou bug au comportement ambigu
+Les mêmes étapes pour tous les tickets, bugs compris, même si le comportement attendu semble clair. Toujours une spec, et
+aucun code avant l'accord sur la spec, puis sur les cas de test. Pour un petit bug, la spec est courte, mais elle existe.
+L'artefact de la spec, celui des tests et le STOP qui suit chacun sont obligatoires.
 
 1. `/spec-driven-development:defining-specs backlog/<ID>.md`, en français.
 2. Artefact d'une page : la fonctionnalité en mots simples, ce que la spec couvre, les inconnues restantes. **STOP**,
@@ -84,6 +83,7 @@ Elles remplacent les consignes contraires des skills.
 
 - Un seul artefact privé, une ligne par ticket : ID, titre, type, priorité, état, branche, prochaine action, question PO en attente.
 - États : `À trier`, `Question PO`, `Prêt`, `Specs`, `Tests`, `En cours`, `À réviser`, `Terminé`, `Reporté`.
+- Le mettre à jour dès qu'un ticket change d'étape, avant de commencer l'étape suivante.
 - Seule la session principale le modifie. Une session de ticket lui rapporte son état.
 
 ### Artefact des tests
