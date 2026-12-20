@@ -57,7 +57,7 @@ L'utilisateur décide à chaque **STOP** : présenter le résultat, puis attendr
 
 ### Voie courte : bug au comportement attendu clair
 
-Test qui échoue et reproduit le bug → correction minimale → `build` → **STOP** → commit et push.
+Test qui échoue et reproduit le bug → correction minimale → `build` → artefact des tests → **STOP** → commit et push.
 
 ### Voie complète : fonctionnalité, ou bug au comportement ambigu
 
@@ -66,8 +66,8 @@ Test qui échoue et reproduit le bug → correction minimale → `build` → **S
    puis commit et push de la spec.
 3. `/spec-driven-development:defining-test-scenarios specs/<nom>.md F-XX`, en français.
 4. Agent `contre-revue-scenarios`. Présenter les manques, ajouter ceux qui sont retenus. **STOP**, puis commit et push.
-5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`. **STOP**,
-   puis commit et push.
+5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`, artefact des
+   tests. **STOP**, puis commit et push.
 
 ### Règles pour les deux skills
 
@@ -83,6 +83,17 @@ Elles remplacent les consignes contraires des skills.
 - Un seul artefact privé, une ligne par ticket : ID, titre, type, priorité, état, branche, prochaine action, question PO en attente.
 - États : `À trier`, `Question PO`, `Prêt`, `Specs`, `Tests`, `En cours`, `À réviser`, `Terminé`, `Reporté`.
 - Seule la session principale le modifie. Une session de ticket lui rapporte son état.
+
+### Artefact des tests
+
+Un artefact privé d'une page par ticket, pour réviser les tests sans les lire ligne par ligne.
+Toujours le créer, qu'il manque des tests ou non. S'il n'en manque aucun, l'écrire et dire ce qui a été vérifié.
+
+- **Cas couverts**, groupés par résultat : la situation en mots simples, le résultat attendu, le fichier et la ligne du test.
+- **Cas non couverts** : pourquoi, et une recommandation (ajouter ou laisser). L'utilisateur décide.
+- **À ouvrir soi-même** : un ou deux tests, les plus risqués, pour confirmer que le résumé dit vrai.
+- Ne montrer que des tests qui existent et qui ont roulé. Indiquer le résultat du dernier `build`.
+- Le mettre à jour dès qu'un test change.
 
 ### Commits
 
