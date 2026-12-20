@@ -57,7 +57,8 @@ L'utilisateur décide à chaque **STOP** : présenter le résultat, puis attendr
 
 ### Voie courte : bug au comportement attendu clair
 
-Test qui échoue et reproduit le bug → correction minimale → `build` → artefact des tests → **STOP** → commit et push.
+Artefact des tests, cas prévus → test qui échoue et reproduit le bug → correction minimale → `build` → artefact des tests,
+cas vérifiés → **STOP** → commit et push.
 
 ### Voie complète : fonctionnalité, ou bug au comportement ambigu
 
@@ -65,9 +66,10 @@ Test qui échoue et reproduit le bug → correction minimale → `build` → art
 2. Artefact d'une page : la fonctionnalité en mots simples, ce que la spec couvre, les inconnues restantes. **STOP**,
    puis commit et push de la spec.
 3. `/spec-driven-development:defining-test-scenarios specs/<nom>.md F-XX`, en français.
-4. Agent `contre-revue-scenarios`. Présenter les manques, ajouter ceux qui sont retenus. **STOP**, puis commit et push.
-5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`, artefact des
-   tests. **STOP**, puis commit et push.
+4. Agent `contre-revue-scenarios`. Artefact des tests, cas prévus : y présenter aussi les manques. **STOP**, ajouter ceux
+   qui sont retenus, puis commit et push.
+5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`. Artefact des
+   tests, cas vérifiés. **STOP**, puis commit et push.
 
 ### Règles pour les deux skills
 
@@ -88,11 +90,19 @@ Elles remplacent les consignes contraires des skills.
 
 Un artefact privé d'une page par ticket, pour réviser les tests sans les lire ligne par ligne.
 Toujours le créer, qu'il manque des tests ou non. S'il n'en manque aucun, l'écrire et dire ce qui a été vérifié.
+C'est la même page, montrée deux fois :
 
-- **Cas couverts**, groupés par résultat : la situation en mots simples, le résultat attendu, le fichier et la ligne du test.
+1. **Avant le code, cas prévus** : les cas à tester et ceux qui manquent, marqués « prévu ». Aucun résultat de test.
+2. **Après le `build`, juste avant la révision, cas vérifiés** : chaque cas prévu devient « réussi », « échoué » ou
+   « pas fait ». Signaler les cas ajoutés ou abandonnés en cours de route, avec la raison.
+
+Contenu :
+
+- **Cas couverts**, groupés par résultat : la situation en mots simples, le résultat attendu et, après le code, le fichier
+  et la ligne du test.
 - **Cas non couverts** : pourquoi, et une recommandation (ajouter ou laisser). L'utilisateur décide.
 - **À ouvrir soi-même** : un ou deux tests, les plus risqués, pour confirmer que le résumé dit vrai.
-- Ne montrer que des tests qui existent et qui ont roulé. Indiquer le résultat du dernier `build`.
+- Ne marquer « réussi » que des tests qui existent et qui ont roulé. Indiquer le résultat du dernier `build`.
 - Le mettre à jour dès qu'un test change.
 
 ### Commits
