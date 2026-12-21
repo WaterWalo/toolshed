@@ -3,6 +3,7 @@ package com.gphy.toolshed.loan.api
 import com.gphy.toolshed.item.domain.LoanableItemId
 import com.gphy.toolshed.loan.domain.LoanId
 import com.gphy.toolshed.loan.usecases.CreateLoanUseCase
+import com.gphy.toolshed.loan.usecases.GetLoanUseCase
 import com.gphy.toolshed.loan.usecases.ListMemberLoansUseCase
 import com.gphy.toolshed.loan.usecases.ReturnLoanUseCase
 import com.gphy.toolshed.member.domain.MemberId
@@ -23,6 +24,7 @@ data class CreateLoanRequest(
 class LoanController(
     private val createLoanUseCase: CreateLoanUseCase,
     private val returnLoanUseCase: ReturnLoanUseCase,
+    private val getLoanUseCase: GetLoanUseCase,
     private val listMemberLoansUseCase: ListMemberLoansUseCase,
     private val loanMapper: LoanMapper,
 ) {
@@ -44,6 +46,15 @@ class LoanController(
         @PathVariable loanId: String,
     ): LoanResponse {
         val loan = returnLoanUseCase.execute(LoanId.fromString(loanId))
+
+        return loanMapper.toResponse(loan)
+    }
+
+    @GetMapping("/loans/{loanId}")
+    fun getLoan(
+        @PathVariable loanId: String,
+    ): LoanResponse {
+        val loan = getLoanUseCase.execute(LoanId.fromString(loanId))
 
         return loanMapper.toResponse(loan)
     }
