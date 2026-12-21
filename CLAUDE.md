@@ -25,6 +25,23 @@ JDK 25 requis. Les avertissements `sun.misc.Unsafe` sont sans conséquence.
 - `api/` : controllers et DTO, sans règle d'affaires.
 - `infra/` : modèles, assemblers et dépôts en mémoire.
 
+### SOLID
+
+Appliquer ces règles au code ajouté ou modifié par le ticket, sans remanier le reste.
+
+- **S, responsabilité unique** : une classe n'a qu'une raison de changer. Règle d'affaires dans `domain`, orchestration dans
+  `usecases`, conversion dans l'assembler ou le mapper.
+- **O, ouvert-fermé** : une nouvelle variante (autre stockage, par exemple) est une nouvelle classe derrière l'interface
+  existante. Corriger un bug ou changer une règle se fait dans la classe concernée.
+- **L, substitution de Liskov** : toute implémentation tient les promesses de son interface : mêmes exceptions, rien
+  d'enregistré en cas d'échec, même atomicité. Écrire ces promesses dans la KDoc de l'interface quand la signature ne les dit pas.
+- **I, ségrégation des interfaces** : une interface n'expose que ce que ses appelants utilisent. Pas de méthode « au cas où ».
+- **D, inversion des dépendances** : un use case reçoit par son constructeur des interfaces du domaine, jamais une classe
+  d'`infra`.
+
+SOLID ne justifie pas d'abstraction sans besoin actuel : pas d'interface pour une classe qui n'a qu'une implémentation, sauf
+à la frontière entre `domain` et `infra`.
+
 ## Conventions
 
 - Le temps vient toujours du `Clock` injecté : `Instant.now(clock)`, `LocalDate.now(clock)`. Fuseau : `America/Montreal`.
@@ -67,8 +84,9 @@ L'artefact de la spec, celui des tests et le STOP qui suit chacun sont obligatoi
 3. `/spec-driven-development:defining-test-scenarios specs/<nom>.md F-XX`, en français.
 4. Agent `contre-revue-scenarios`. Artefact des tests, cas prévus : y présenter aussi les manques. **STOP**, ajouter ceux
    qui sont retenus, puis commit et push.
-5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`. Artefact des
-   tests, cas vérifiés. **STOP**, puis commit et push.
+5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`.
+   Relire le diff selon la section SOLID, corriger les écarts, puis relancer `build` si le code a changé. Artefact des tests,
+   cas vérifiés. **STOP** : y signaler aussi les écarts SOLID laissés et pourquoi. Ensuite, commit et push.
 
 ### Règles pour les deux skills
 
