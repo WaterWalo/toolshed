@@ -84,9 +84,12 @@ L'artefact de la spec, celui des tests et le STOP qui suit chacun sont obligatoi
 3. `/spec-driven-development:defining-test-scenarios specs/<nom>.md F-XX`, en français.
 4. Agent `contre-revue-scenarios`. Artefact des tests, cas prévus : y présenter aussi les manques. **STOP**, ajouter ceux
    qui sont retenus, puis commit et push.
-5. Implémentation : écrire les tests à partir des scénarios, les voir échouer, coder le minimum, `build`.
-   Relire le diff selon la section SOLID, corriger les écarts, puis relancer `build` si le code a changé. Artefact des tests,
-   cas vérifiés. **STOP** : y signaler aussi les écarts SOLID laissés et pourquoi. Ensuite, commit et push.
+5. Implémentation : agent `implementation-ticket` (Sonnet 5.5), un seul à la fois par worktree. Lui donner l'ID du ticket, le
+   chemin du worktree et ceux de la spec et des scénarios. Il écrit les tests, les voit échouer, code le minimum, relit son
+   diff selon la section SOLID et lance `build`. S'il rapporte une question, la régler avant de le relancer.
+6. Vérification par la session principale : relire le diff et relancer `build`, sans se fier au seul rapport de l'agent.
+   Renvoyer les corrections au même agent. Artefact des tests, cas vérifiés. **STOP** : y signaler aussi les écarts SOLID
+   laissés et pourquoi. Ensuite, commit et push.
 
 ### Règles pour les deux skills
 
